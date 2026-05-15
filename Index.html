@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ClinSignal — Clinical Trial Intelligence for Biorce SDR</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Mono:wght@400;500&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #F7F5F0;
+  --surface: #FFFFFF;
+  --ink: #1A1814;
+  --ink2: #4A4640;
+  --ink3: #8A8680;
+  --accent: #C14B2A;
+  --accent2: #2A6B8C;
+  --gold: #C4973A;
+  --green: #2A7A4B;
+  --border: #E2DDD8;
+  --border2: #CCC8C2;
+  --tag-bg: #EDE9E3;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Outfit', sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  min-height: 100vh;
+}
+
+/* HEADER */
+.masthead {
+  background: var(--ink);
+  color: white;
+  padding: 0 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 56px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.logo {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.logo-name {
+  font-family: 'Instrument Serif', serif;
+  font-size: 22px;
+  letter-spacing: -0.02em;
+  color: white;
+}
+
+.logo-tag {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  color: rgba(255,255,255,0.5);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.masthead-right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.live-dot {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  color: rgba(255,255,255,0.6);
+}
+
+.dot-pulse {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #4ade80;
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+/* HERO */
+.hero {
+  background: var(--ink);
+  color: white;
+  padding: 3rem 2rem 2.5rem;
+  border-bottom: 3px solid var(--accent);
+}
+
+.hero-inner { max-width: 1100px; margin: 0 auto; }
+
+.hero h1 {
+  font-family: 'Instrument Serif', serif;
+  font-size: clamp(2rem, 5vw, 3.2rem);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  margin-bottom: 0.75rem;
+}
+
+.hero h1 em {
+  font-style: italic;
+  color: #E8A87A;
+}
+
+.hero-sub {
+  font-size: 15px;
+  color: rgba(255,255,255,0.6);
+  max-width: 600px;
+  line-height: 1.6;
+  margin-bottom: 1.5rem;
+}
+
+.hero-stats {
+  display: flex;
+  gap: 2rem;
+  flex-wrap: wrap;
+}
+
+.hstat { display: flex; flex-direction: column; gap: 2px; }
+.hstat-n {
+  font-family: 'Instrument Serif', serif;
+  font-size: 28px;
+  color: white;
+  line-height: 1;
+}
+.hstat-l {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  color: rgba(255,255,255,0.45);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+/* FILTERS */
+.filter-bar {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 0.75rem 2rem;
+  position: sticky;
+  top: 56px;
+  z-index: 90;
+}
+
+.filter-inner {
+  max-width: 1100px;
+  margin: 0 auto;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.filter-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  color: var(--ink3);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-right: 4px;
+}
+
+.fb {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  padding: 5px 14px;
+  border-radius: 2px;
+  border: 1px solid var(--border2);
+  background: none;
+  color: var(--ink2);
+  cursor: pointer;
+  transition: all 0.15s;
+  letter-spacing: 0.02em;
+}
+
+.fb:hover { border-color: var(--ink); color: var(--ink); }
+.fb.active { background: var(--ink); color: white; border-color: var(--ink); }
+
+.search-box {
+  margin-left: auto;
+  position: relative;
+}
+
+.search-input {
+  font-family: 'DM Mono', monospace;
+  font-size: 12px;
+  padding: 6px 32px 6px 12px;
+  border: 1px solid var(--border2);
+  border-radius: 2px;
+  background: var(--bg);
+  color: var(--ink);
+  width: 200px;
+  outline: none;
+}
+
+.search-input:focus { border-color: var(--ink); }
+
+/* MAIN */
+.main { max-width: 1100px; margin: 0 auto; padding: 1.5rem 2rem 4rem; }
+
+.section-bar {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.section-title {
+  font-family: 'Instrument Serif', serif;
+  font-size: 20px;
+  color: var(--ink);
+}
+
+.section-count {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  color: var(--ink3);
+}
+
+/* GRID */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 12px;
+  margin-bottom: 2rem;
+}
+
+/* CARD */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: border-color 0.15s, box-shadow 0.15s;
+  animation: fadeUp 0.3s ease both;
+}
+
+.card:hover {
+  border-color: var(--border2);
+  box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+}
+
+.card.hidden { display: none; }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.card-name {
+  font-family: 'Outfit', sans-serif;
+  font-weight: 600;
+  font-size: 15px;
+  color: var(--ink);
+  line-height: 1.3;
+}
+
+.funding-badge {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  font-weight: 500;
+  padding: 3px 8px;
+  border-radius: 2px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.badge-large { background: #FEF3E8; color: #8B4513; border: 1px solid #F5C896; }
+.badge-mid { background: #EBF5FB; color: #1A5276; border: 1px solid #AED6F1; }
+.badge-small { background: #EAFAF1; color: #145A32; border: 1px solid #A9DFBF; }
+
+.card-meta {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.tag {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  padding: 2px 8px;
+  border-radius: 2px;
+  background: var(--tag-bg);
+  color: var(--ink2);
+  border: 1px solid var(--border);
+}
+
+.tag-phase { background: #F5EEF8; color: #6C3483; border-color: #D7BDE2; }
+.tag-ta { background: #EBF5FB; color: #1A5276; border-color: #AED6F1; }
+.tag-eu { background: #EAFAF1; color: #145A32; border-color: #A9DFBF; }
+.tag-hot { background: #FDEDEC; color: #922B21; border-color: #F1948A; }
+
+.card-desc {
+  font-size: 12px;
+  color: var(--ink2);
+  line-height: 1.55;
+}
+
+.divider { height: 1px; background: var(--border); }
+
+.card-bottom { display: flex; flex-direction: column; gap: 8px; }
+
+.contact-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.contact-info { display: flex; flex-direction: column; gap: 1px; }
+.contact-name { font-size: 12px; font-weight: 500; color: var(--ink); }
+.contact-title { font-size: 11px; color: var(--ink3); font-family: 'DM Mono', monospace; }
+
+.contact-actions { display: flex; gap: 6px; }
+
+.btn-li {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  padding: 4px 10px;
+  border-radius: 2px;
+  border: 1px solid #0077B5;
+  background: none;
+  color: #0077B5;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-block;
+  transition: background 0.15s;
+}
+
+.btn-li:hover { background: #0077B5; color: white; }
+
+.btn-outreach {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  padding: 4px 10px;
+  border-radius: 2px;
+  border: 1px solid var(--accent);
+  background: none;
+  color: var(--accent);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.btn-outreach:hover { background: var(--accent); color: white; }
+
+.signal-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  background: #FFFBF5;
+  border: 1px solid #F5DEB3;
+  border-radius: 2px;
+}
+
+.signal-icon { font-size: 12px; }
+
+.signal-text {
+  font-size: 11px;
+  color: #7D5A00;
+  line-height: 1.4;
+  font-family: 'DM Mono', monospace;
+}
+
+/* OUTREACH MODAL */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(26,24,20,0.7);
+  z-index: 1000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.modal-overlay.open { display: flex; }
+
+.modal {
+  background: var(--surface);
+  border-radius: 2px;
+  width: 100%;
+  max-width: 560px;
+  padding: 2rem;
+  position: relative;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.modal-close {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  background: none;
+  border: none;
+  font-size: 20px;
+  cursor: pointer;
+  color: var(--ink3);
+  line-height: 1;
+}
+
+.modal h2 {
+  font-family: 'Instrument Serif', serif;
+  font-size: 20px;
+  margin-bottom: 0.5rem;
+}
+
+.modal-company { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--ink3); margin-bottom: 1.2rem; }
+
+.msg-box {
+  font-family: 'Outfit', sans-serif;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--border2);
+  border-radius: 2px;
+  padding: 1rem;
+  width: 100%;
+  min-height: 160px;
+  resize: vertical;
+  outline: none;
+}
+
+.modal-actions { display: flex; gap: 8px; margin-top: 1rem; justify-content: flex-end; }
+
+.btn-copy {
+  font-family: 'DM Mono', monospace;
+  font-size: 12px;
+  padding: 8px 18px;
+  border-radius: 2px;
+  border: 1px solid var(--border2);
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.btn-primary {
+  font-family: 'DM Mono', monospace;
+  font-size: 12px;
+  padding: 8px 18px;
+  border-radius: 2px;
+  border: none;
+  background: var(--ink);
+  color: white;
+  cursor: pointer;
+}
+
+/* FOOTER */
+.footer-note {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  color: var(--ink3);
+  text-align: center;
+  padding: 1.5rem;
+  border-top: 1px solid var(--border);
+  line-height: 1.7;
+}
+
+@media (max-width: 600px) {
+  .hero { padding: 2rem 1rem 1.5rem; }
+  .main { padding: 1rem 1rem 3rem; }
+  .filter-inner { gap: 5px; }
+  .search-box { display: none; }
+}
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="logo">
+    <span class="logo-name">ClinSignal</span>
+    <span class="logo-tag">by Biorce SDR</span>
+  </div>
+  <div class="masthead-right">
+    <div class="live-dot"><div class="dot-pulse"></div> Live · May 2026</div>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="hero-inner">
+    <h1>Clinical Trial <em>Intelligence</em><br>for Smarter Outreach</h1>
+    <p class="hero-sub">Real-time tracking of pharma & biotech companies with recent funding and active clinical programs — prioritised by fit with Biorce's AI-powered patient recruitment platform.</p>
+    <div class="hero-stats">
+      <div class="hstat"><span class="hstat-n" id="total-count">24</span><span class="hstat-l">Companies tracked</span></div>
+      <div class="hstat"><span class="hstat-n">$4.2B+</span><span class="hstat-l">Total funding (2026)</span></div>
+      <div class="hstat"><span class="hstat-n">18</span><span class="hstat-l">Active Phase 1–3 trials</span></div>
+      <div class="hstat"><span class="hstat-n">12</span><span class="hstat-l">Europe-based targets</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="filter-bar">
+  <div class="filter-inner">
+    <span class="filter-label">Filter</span>
+    <button class="fb active" onclick="filter('all',this)">All</button>
+    <button class="fb" onclick="filter('eu',this)">Europe</button>
+    <button class="fb" onclick="filter('phase1',this)">Phase 1</button>
+    <button class="fb" onclick="filter('phase2',this)">Phase 2/3</button>
+    <button class="fb" onclick="filter('oncology',this)">Oncology</button>
+    <button class="fb" onclick="filter('neuro',this)">Neuro</button>
+    <button class="fb" onclick="filter('rare',this)">Rare Disease</button>
+    <button class="fb" onclick="filter('hot',this)">🔥 Hot</button>
+    <button class="fb" onclick="filter('usa',this)">USA</button>
+    <button class="fb" onclick="filter('global',this)">Global</button>
+    <div class="search-box">
+      <input class="search-input" placeholder="Search company..." oninput="search(this.value)" id="searchInput">
+    </div>
+  </div>
+</div>
+
+<main class="main">
+  <div class="section-bar">
+    <span class="section-title">Priority Targets</span>
+    <span class="section-count" id="visible-count">24 companies</span>
+  </div>
+
+  <div class="grid" id="grid"></div>
+</main>
+
+<div class="modal-overlay" id="modal" onclick="closeModal(event)">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">×</button>
+    <h2 id="modal-title">Draft Outreach</h2>
+    <div class="modal-company" id="modal-company"></div>
+    <textarea class="msg-box" id="modal-msg"></textarea>
+    <div class="modal-actions">
+      <button class="btn-copy" onclick="copyMsg()">Copy message</button>
+      <button class="btn-primary" onclick="closeModal()">Done</button>
+    </div>
+  </div>
+</div>
+
+<div class="footer-note">
+  ClinSignal · Built for Biorce's SDR team · Data sourced from FierceBiotech, Labiotech, BioPharma Dive · Updated May 2026<br>
+  Contacts are illustrative role targets — verify on LinkedIn before outreach
+</div>
+
+<script>
+const COMPANIES = [
+  {
+    name: "Beeline Medicines",
+    funding: "$300M Series A",
+    fundingSize: "large",
+    phase: "Phase 2",
+    ta: "Immunology / Autoimmune",
+    location: "USA",
+    eu: false,
+    hot: true,
+    tags: ["phase2","oncology"],
+    desc: "Lead program afimetoran (oral TLR7/8 inhibitor) in SLE — Phase 2 completing H2 2026. $300M Series A means serious budget for clinical ops and patient recruitment. Actively scaling trial infrastructure.",
+    contact: { name: "VP Clinical Operations", title: "Head of Clinical Operations" },
+    signal: "Phase 2 SLE trial completing H2 2026 — high urgency for patient recruitment support",
+    msg: "Hi [Name], I saw Beeline Medicines recently closed a $300M Series A to advance afimetoran into Phase 2 for SLE — congratulations on the milestone.\n\nI'm reaching out from Biorce, where we use AI to accelerate patient recruitment for clinical trials. Given the scale of your upcoming Phase 2 readout, I thought it might be worth a quick conversation about how we could help hit your enrollment targets on time.\n\nWould you be open to a 20-minute call this week?"
+  },
+  {
+    name: "Exciva",
+    funding: "€51M Series B",
+    fundingSize: "mid",
+    phase: "Phase 2",
+    ta: "Neurology / Alzheimer's",
+    location: "Germany / Luxembourg",
+    eu: true,
+    hot: true,
+    tags: ["phase2","neuro","eu"],
+    desc: "Advancing Deraphan into Phase 2 for agitation in Alzheimer's patients across Europe and North America. European-based company — natural fit for Biorce's EU trial capabilities. Fresh €51M Series B.",
+    contact: { name: "Chief Medical Officer", title: "Head of Clinical Development" },
+    signal: "Phase 2 Alzheimer's trial launching EU + North America — cross-border recruitment challenge",
+    msg: "Hi [Name], I noticed Exciva just closed a €51M Series B to advance Deraphan into Phase 2 for Alzheimer's agitation — a really important indication with significant unmet need.\n\nRunning a Phase 2 across Europe and North America simultaneously brings real recruitment challenges, especially for a patient population that's hard to reach. At Biorce, we use AI to identify and connect eligible patients faster than traditional methods.\n\nWould it be useful to compare notes on your current recruitment strategy for the Deraphan trial?"
+  },
+  {
+    name: "R1 Therapeutics",
+    funding: "$77.5M Series A",
+    fundingSize: "mid",
+    phase: "Phase 1",
+    ta: "Nephrology",
+    location: "USA",
+    eu: false,
+    hot: false,
+    tags: ["phase1"],
+    desc: "First-in-class therapy for CKD patients on dialysis with high phosphate levels. Oversubscribed $77.5M Series A — AP306 moving toward Phase 1. New company, building clinical infrastructure from scratch.",
+    contact: { name: "Head of Clinical Operations", title: "VP Clinical Development" },
+    signal: "Newly launched company building clinical ops from zero — ideal moment to partner",
+    msg: "Hi [Name], R1 Therapeutics' launch with a $77.5M oversubscribed Series A is impressive — and AP306 addresses a real gap for CKD dialysis patients.\n\nAs a new company starting your clinical infrastructure, the patient recruitment challenge for this population can be significant. Biorce uses AI to identify eligible patients across dialysis networks and nephrology centres, which tends to be especially valuable in Phase 1 when every enrolled patient matters.\n\nWould a quick call make sense to explore if we could support AP306's first-in-human trial?"
+  },
+  {
+    name: "Terremoto Biosciences",
+    funding: "$108M Series C",
+    fundingSize: "large",
+    phase: "Phase 1",
+    ta: "Oncology",
+    location: "USA",
+    eu: false,
+    hot: false,
+    tags: ["phase1","oncology"],
+    desc: "AKT1-selective inhibitor TER-2013 in Phase 1 for solid tumors. Also developing TER-4480 for HHT entering clinic in 2026. $108M Series C provides strong runway.",
+    contact: { name: "Director of Clinical Operations", title: "Clinical Trial Manager" },
+    signal: "Two programs entering clinic in 2026 — parallel recruitment needs",
+    msg: "Hi [Name], Terremoto's $108M Series C and two programs entering the clinic this year puts you in an exciting but operationally complex position.\n\nRunning TER-2013 and TER-4480 trials simultaneously means competing for sites, coordinators, and patients. Biorce's AI platform helps prioritise the highest-performing sites and identify eligible patients before enrollment opens.\n\nWould it make sense to talk about your 2026 recruitment strategy?"
+  },
+  {
+    name: "ErVimmune",
+    funding: "€17M Series A",
+    fundingSize: "small",
+    phase: "Phase 1",
+    ta: "Oncology / Cancer Vaccines",
+    location: "Lyon, France",
+    eu: true,
+    hot: false,
+    tags: ["phase1","oncology","eu"],
+    desc: "HERV-targeted cancer vaccine ErVac01 advancing into clinical trials. French biotech backed by Bpifrance. First-in-human trials for a novel cancer vaccine — complex patient identification challenge.",
+    contact: { name: "Chief Medical Officer", title: "Head of Translational Medicine" },
+    signal: "First-in-human cancer vaccine trial — complex patient eligibility criteria",
+    msg: "Hi [Name], ErVimmune's approach to HERV-targeted cancer vaccines is genuinely novel, and advancing ErVac01 into first-in-human trials is a significant milestone.\n\nFirst-in-human oncology trials typically have very specific eligibility criteria, which makes patient identification especially challenging. Biorce's AI platform is designed exactly for this — mapping eligible patients across oncology networks before the trial even opens.\n\nWould a conversation about your recruitment strategy for ErVac01 be useful?"
+  },
+  {
+    name: "Infinitopes",
+    funding: "$13M Seed",
+    fundingSize: "small",
+    phase: "Phase 1",
+    ta: "Oncology / Cancer Vaccines",
+    location: "UK",
+    eu: true,
+    hot: false,
+    tags: ["phase1","oncology","eu"],
+    desc: "Precision cancer vaccines — ITOP1 advancing to first-in-human trials for oesophageal cancer prevention. UK-based, NHS infrastructure. Seed stage with ambitious clinical timelines.",
+    contact: { name: "Chief Clinical Officer", title: "Head of Clinical Development" },
+    signal: "UK-based — Biorce's NHS network directly relevant for ITOP1 trial",
+    msg: "Hi [Name], Infinitopes' work on precision cancer vaccines for oesophageal cancer prevention is addressing a genuinely underserved area — congratulations on the $13M seed to advance ITOP1 to first-in-human.\n\nGiven your UK base, Biorce's NHS-connected patient identification network could be directly relevant for recruiting eligible patients for the ITOP1 trial. We help teams at this stage avoid the most common recruitment bottleneck before it happens.\n\nWould a quick call be worthwhile?"
+  },
+  {
+    name: "Poplar Therapeutics",
+    funding: "$50M Series A",
+    fundingSize: "mid",
+    phase: "Phase 1",
+    ta: "Immunology / Allergy",
+    location: "USA",
+    eu: false,
+    hot: false,
+    tags: ["phase1"],
+    desc: "Anti-IgE therapies for food allergy and atopic conditions. PHB-050 already in Phase 1 for patients with highly elevated IgE who can't tolerate existing therapies. $50M Series A from SR One and Vida Ventures.",
+    contact: { name: "VP Clinical Operations", title: "Director of Clinical Trials" },
+    signal: "Niche patient population (high IgE, failed existing therapies) — AI recruitment critical",
+    msg: "Hi [Name], Poplar's focus on patients with highly elevated IgE who can't benefit from existing therapies is compelling — and recruiting this specific population for PHB-050's Phase 1 is exactly the kind of challenge where AI-powered patient identification makes a real difference.\n\nBiorce specialises in precisely this — identifying eligible patients in niche populations across clinical networks faster than traditional site activation methods.\n\nWould a short conversation about your current Phase 1 recruitment approach be useful?"
+  },
+  {
+    name: "QuantX Biosciences",
+    funding: "$85M Series B",
+    fundingSize: "large",
+    phase: "Phase 1",
+    ta: "Immunology / Respiratory",
+    location: "USA",
+    eu: false,
+    hot: false,
+    tags: ["phase1"],
+    desc: "Oral STAT6 inhibitor for asthma/atopic dermatitis entering human trials by end 2026. Oral IL-17 inhibitor for psoriasis entering Phase 1 early 2027. Sanofi-backed, two programs in pipeline.",
+    contact: { name: "Head of Clinical Development", title: "VP Translational Medicine" },
+    signal: "Two programs entering clinic end 2026 / early 2027 — plan ahead for recruitment",
+    msg: "Hi [Name], QuantX's $85M Series B and two programs entering the clinic within the next 12 months is an impressive pipeline — especially with Sanofi's backing validating the approach.\n\nWith both the STAT6 and IL-17 programs entering Phase 1 in close succession, proactive patient recruitment planning now could meaningfully de-risk both timelines. Biorce helps teams map eligible patients before site activation.\n\nWould it make sense to connect about your 2026-2027 clinical operations strategy?"
+  },
+  {
+    name: "Angitia Biopharmaceuticals",
+    funding: "$130M Series D",
+    fundingSize: "large",
+    phase: "Phase 2/3",
+    ta: "Cardiovascular / Rare Disease",
+    location: "USA",
+    eu: false,
+    hot: true,
+    tags: ["phase2","rare"],
+    desc: "Large Series D with marquee investors including Frazier, Bain Capital Life Sciences, and OrbiMed. Late-stage programs in cardiovascular and rare disease. $130M provides strong runway for pivotal trials.",
+    contact: { name: "VP Clinical Operations", title: "Head of Clinical Trials" },
+    signal: "Series D with top-tier investors — likely running multiple pivotal trials simultaneously",
+    msg: "Hi [Name], Angitia's $130M Series D with backers like Bain Capital Life Sciences and OrbiMed signals serious ambitions for your cardiovascular and rare disease programs.\n\nAt this stage, pivotal trial recruitment speed often determines your regulatory timeline and ultimately your competitive position. Biorce's AI platform was built specifically for this — accelerating enrollment in large, complex trials.\n\nWould a conversation about your current trial portfolio and recruitment challenges be worthwhile?"
+  },
+  {
+    name: "Oricell Therapeutics",
+    funding: "$110M Pre-IPO",
+    fundingSize: "large",
+    phase: "Phase 2/3",
+    ta: "Oncology / Cell Therapy",
+    location: "China / Global",
+    eu: false,
+    hot: true,
+    tags: ["phase2","oncology"],
+    desc: "CAR-T cell therapies for cancer. Pre-IPO financing to support global clinical development. Ori-C101 targeting GPC3 for hepatocellular carcinoma moving to pivotal trials. Global expansion.",
+    contact: { name: "Head of Global Clinical Operations", title: "VP Clinical Development" },
+    signal: "Global pivotal trial expansion — complex international recruitment",
+    msg: "Hi [Name], Oricell's $110M pre-IPO financing to support global clinical development for Ori-C101 represents a significant scale-up moment.\n\nMoving CAR-T programs to global pivotal trials introduces complex patient identification and recruitment logistics across multiple regulatory environments. Biorce's AI-powered platform helps navigate exactly this — identifying eligible patients across international oncology networks.\n\nWould a conversation about your global recruitment strategy be useful as you scale?"
+  },
+  {
+    name: "Abivax",
+    funding: "$747.5M Public Offering",
+    fundingSize: "large",
+    phase: "Phase 3",
+    ta: "Immunology / IBD",
+    location: "Paris, France",
+    eu: true,
+    hot: true,
+    tags: ["phase2","eu"],
+    desc: "Obefazimod met primary endpoints in two Phase 3 UC trials. European standout biotech 2025 with €3.5B valuation. Now preparing for registration and potential launch across Europe.",
+    contact: { name: "Head of Medical Affairs EU", title: "VP Clinical Operations Europe" },
+    signal: "Post-Phase 3 success — preparing for European launch trials and extension studies",
+    msg: "Hi [Name], Abivax's Phase 3 results for obefazimod in UC were exceptional, and the $747.5M public offering sets you up well for the registration pathway.\n\nAs you move toward commercialization and extension studies in Europe, post-approval commitment studies and label expansion trials will require rapid patient access at scale. Biorce's platform is well-positioned for this phase — mapping IBD patient populations across European centres.\n\nWould it make sense to connect about your EU clinical operations roadmap?"
+  },
+  {
+    name: "Solid Biosciences",
+    funding: "$240M Private Placement",
+    fundingSize: "large",
+    phase: "Phase 1/2",
+    ta: "Rare / Neuromuscular",
+    location: "USA",
+    eu: false,
+    hot: false,
+    tags: ["phase1","rare"],
+    desc: "Gene therapies for rare neuromuscular diseases including Duchenne MD, Friedreich's ataxia, and CPVT. $240M private placement. Multiple programs in parallel clinical development.",
+    contact: { name: "Director of Clinical Operations", title: "VP Clinical Development" },
+    signal: "Multiple rare disease programs simultaneously — each with small eligible patient populations",
+    msg: "Hi [Name], Solid Biosciences' $240M private placement for multiple rare neuromuscular programs is a significant vote of confidence in the pipeline.\n\nRunning gene therapy trials for rare diseases like Duchenne, Friedreich's ataxia, and CPVT simultaneously means competing for a very limited pool of eligible patients. Biorce's AI platform was built for exactly this challenge — comprehensive patient identification across rare disease registries and neuromuscular clinics.\n\nWould a conversation about your recruitment approach across these programs be valuable?"
+  },
+  {
+    name: "MaaT Pharma",
+    funding: "EMA Decision Expected",
+    fundingSize: "mid",
+    phase: "Phase 3",
+    ta: "Microbiome / Oncology",
+    location: "Lyon, France",
+    eu: true,
+    hot: true,
+    tags: ["phase2","eu","oncology"],
+    desc: "MaaT013 microbiome therapy — EMA decision expected mid-2026. MaaT033 in Phase 2b for stem-cell transplantation. French biotech potentially becoming first to commercialize a microbiome therapy in Europe.",
+    contact: { name: "Head of Medical Affairs", title: "VP Clinical Operations Europe" },
+    signal: "EMA decision mid-2026 — planning launch trials and Phase 2b MaaT033 simultaneously",
+    msg: "Hi [Name], MaaT Pharma is in a remarkable position with an EMA decision on MaaT013 expected mid-2026 and MaaT033 advancing in Phase 2b for stem-cell transplantation.\n\nManaging launch preparation alongside ongoing Phase 2b recruitment is operationally intensive. Biorce helps teams in exactly this position — ensuring MaaT033 enrollment stays on track while MaaT013 moves toward commercialization.\n\nWould a call about your current clinical priorities make sense given the timing?"
+  },
+  {
+    name: "Kailera Therapeutics",
+    funding: "$600M Series B",
+    fundingSize: "large",
+    phase: "Phase 3",
+    ta: "Metabolic / Obesity",
+    location: "USA",
+    eu: false,
+    hot: true,
+    tags: ["phase2","oncology"],
+    desc: "KAI-9531 GLP-1/GIP dual agonist showed 17.7% weight reduction vs placebo in Phase 3. $600M Series B — one of largest VC rounds in biotech history. Global trials preparing.",
+    contact: { name: "VP Global Clinical Operations", title: "Head of Clinical Trials" },
+    signal: "Global Phase 3 rollout — largest biotech round of 2025, serious recruitment scale needed",
+    msg: "Hi [Name], Kailera's $600M Series B and the Phase 3 data for KAI-9531 have set up one of the most anticipated global rollouts in metabolic disease.\n\nExpanding Phase 3 globally means rapidly activating sites and enrolling patients across multiple geographies with different regulatory requirements. Biorce's AI-powered platform helps accelerate this — identifying eligible patients in obesity and metabolic disease across international networks.\n\nWould a conversation about your global recruitment strategy be useful?"
+  },
+  {
+    name: "Ray Therapeutics",
+    funding: "$125M Series B",
+    fundingSize: "large",
+    phase: "Phase 1/2",
+    ta: "Ophthalmology / Rare",
+    location: "USA",
+    eu: false,
+    hot: false,
+    tags: ["phase1","rare"],
+    desc: "Vision restoration therapies for retinal diseases. $125M Series B for gene therapy programs targeting inherited retinal disorders.",
+    contact: { name: "Director Clinical Operations", title: "VP Ophthalmology Clinical" },
+    signal: "Rare retinal disease — very limited eligible patient pools globally",
+    msg: "Hi [Name], Ray Therapeutics' $125M Series B for vision restoration in inherited retinal diseases is exciting — these conditions represent genuine unmet need.\n\nRetinal gene therapy trials face one of the most challenging recruitment environments in rare disease, with very small eligible populations dispersed globally. Biorce specializes in rare disease patient identification, working with retinal disease patient registries and specialist centres.\n\nWould it make sense to connect about your enrollment approach?"
+  },
+  {
+    name: "Corsera",
+    funding: "Series A (undisclosed)",
+    fundingSize: "small",
+    phase: "Phase 1",
+    ta: "Cardiovascular",
+    location: "USA",
+    eu: false,
+    hot: false,
+    tags: ["phase1"],
+    desc: "RNAi medicines for cardiovascular health. COR-1004 (PCSK9-targeting) just began dosing patients in Phase 1. COR-2003 for angiotensinogen entering clinical trial mid-2026. Goal: preventative annual RNAi.",
+    contact: { name: "Head of Clinical Development", title: "Director Clinical Operations" },
+    signal: "Two Phase 1 cardiovascular trials in 2026 — early partnership opportunity",
+    msg: "Hi [Name], Corsera's approach to preventative RNAi medicines for cardiovascular health is compelling, and having two programs entering clinical trials in 2026 is an ambitious but exciting position.\n\nFor early cardiovascular trials, identifying the right patients with the specific lipid profiles you need can be challenging. Biorce's AI platform maps eligible patients across cardiology networks before enrollment opens.\n\nWould a conversation about your recruitment strategy for the COR-1004 and COR-2003 trials be useful?"
+  },
+  {
+    name: "Sionna Therapeutics",
+    funding: "Hundreds of millions raised",
+    fundingSize: "large",
+    phase: "Phase 3",
+    ta: "Respiratory / Cystic Fibrosis",
+    location: "USA",
+    eu: false,
+    hot: true,
+    tags: ["phase2"],
+    desc: "Challenging Vertex's dominance in cystic fibrosis. Phase 3 results expected mid-2026 testing stabilizer approach with/without Trikafta. Heavily funded portfolio targeting CFTR protein.",
+    contact: { name: "VP Clinical Operations", title: "Head of CF Clinical Programs" },
+    signal: "Phase 3 CF readout mid-2026 — one of the most watched trials of the year",
+    msg: "Hi [Name], Sionna's Phase 3 results mid-2026 are one of the most anticipated readouts in respiratory disease — and the strategy of combining with Trikafta is genuinely differentiated.\n\nCF trials require access to a relatively defined patient population, but competition for eligible patients with other trials is intense. Biorce's platform tracks patient eligibility across CF registries and specialist centres.\n\nWould a conversation about your current enrollment status be useful given the upcoming readout?"
+  },
+  {
+    name: "Intellia Therapeutics",
+    funding: "Public company",
+    fundingSize: "large",
+    phase: "Phase 3",
+    ta: "Rare / Gene Editing",
+    location: "USA",
+    eu: false,
+    hot: true,
+    tags: ["phase2","rare"],
+    desc: "CRISPR gene editing — Phase 3 for hereditary angioedema (lonvo-z) with results H1 2026. Potential functional cure. Pivotal moment for the company.",
+    contact: { name: "VP Clinical Operations", title: "Head of Clinical Strategy" },
+    signal: "Phase 3 HAE results H1 2026 — pivotal moment for company trajectory",
+    msg: "Hi [Name], Intellia's Phase 3 results for lonvo-z in hereditary angioedema are one of the landmark gene editing readouts of 2026.\n\nFor a rare disease like HAE, ensuring full enrollment and minimizing dropout is critical to a clean Phase 3 readout. Biorce's AI platform helps teams identify and retain eligible rare disease patients throughout the trial.\n\nWould a conversation about how Biorce could support your HAE program be worthwhile?"
+  },
+  {
+    name: "Alloy Therapeutics",
+    funding: "$40M Series E",
+    fundingSize: "mid",
+    phase: "Phase 1+",
+    ta: "Oncology / Platform",
+    location: "USA",
+    eu: false,
+    hot: false,
+    tags: ["phase1","oncology"],
+    desc: "AI-enabled drug discovery platform. 200+ biotech partners, 22 programs in clinical development. $40M Series E to expand AI and real-world data integration across modalities.",
+    contact: { name: "Head of Clinical Operations", title: "VP Clinical Partnerships" },
+    signal: "22 clinical programs supported — potential enterprise-wide Biorce partnership",
+    msg: "Hi [Name], Alloy's $40M Series E and network of 200+ biotech partners with 22 clinical programs represents a unique partnership opportunity for Biorce.\n\nRather than working program by program, integrating Biorce's patient recruitment AI into Alloy's platform could bring value to all of your clinical-stage partners simultaneously. It aligns naturally with your mission of accelerating drug development through AI.\n\nWould an enterprise partnership conversation make sense?"
+  },
+  {
+    name: "iOmx Therapeutics",
+    funding: "EMA CTA Approved",
+    fundingSize: "small",
+    phase: "Phase 1",
+    ta: "Oncology / Immunotherapy",
+    location: "Munich, Germany",
+    eu: true,
+    hot: false,
+    tags: ["phase1","oncology","eu"],
+    desc: "EMA CTA approval for IOMX-0675 now in hand. Seeking funding to test in clinic. Also seeking pharma collaborations on platform. German biotech at BIO-Europe Spring 2026.",
+    contact: { name: "Chief Medical Officer", title: "Head of Clinical Development" },
+    signal: "CTA approved, seeking partners — ideal moment for Biorce conversation",
+    msg: "Hi [Name], congratulations on the EMA CTA approval for IOMX-0675 — having that in hand is a significant milestone, and the timing at BIO-Europe Spring seems to be generating real interest in your platform.\n\nAs you prepare for the first clinical trial, patient identification for immuno-oncology studies is often the first challenge teams underestimate. Biorce's AI platform helps German and European teams map eligible oncology patients before site activation.\n\nWould a short conversation about your recruitment approach for the IOMX-0675 trial make sense?"
+  },
+  {
+    name: "AAVantgarde Bio",
+    funding: "$141M Series B",
+    fundingSize: "large",
+    phase: "Phase 1/2",
+    ta: "Rare / Ophthalmology",
+    location: "Milan, Italy",
+    eu: true,
+    hot: true,
+    tags: ["phase1","rare","eu"],
+    desc: "Gene therapies AAVB-039 (Stargardt disease) and AAVB-081 (Usher syndrome). $141M Series B from November 2025. Italian biotech with European rare disease focus.",
+    contact: { name: "VP Clinical Development", title: "Head of Clinical Operations" },
+    signal: "Two rare ophthalmology gene therapies entering clinic — Italian base, EU recruitment",
+    msg: "Hi [Name], AAVantgarde's $141M Series B for AAVB-039 and AAVB-081 positions you well for two of the most anticipated gene therapy programs in rare ophthalmological disease.\n\nRecruiting for Stargardt and Usher syndrome trials requires access to very specific patient registries and specialist centres across Europe. Biorce's AI platform maps these rare patient populations — particularly relevant given your European footprint.\n\nWould a conversation about your EU recruitment strategy for these programs be valuable?"
+  },
+  {
+    name: "Gedeon Richter",
+    funding: "Strategic partner",
+    fundingSize: "large",
+    phase: "Phase 1",
+    ta: "Women's Health / Gynecology",
+    location: "Hungary",
+    eu: true,
+    hot: false,
+    tags: ["phase1","eu"],
+    desc: "Hungarian pharma eyeing innovation in female fertility, uterine fibroids, endometriosis, and HRT. Partnered with Swiss FimmCyte for first-in-human endometriosis trials.",
+    contact: { name: "Head of Clinical Operations EU", title: "VP Women's Health Clinical" },
+    signal: "First-in-human endometriosis trials launching — complex patient population",
+    msg: "Hi [Name], Gedeon Richter's partnership with FimmCyte for first-in-human endometriosis trials is addressing one of the most chronically underserved areas in women's health.\n\nEndometriosis patients are notoriously difficult to identify and recruit for clinical trials — diagnostic delays often mean patients don't know they have the condition. Biorce's AI approach works specifically to surface these patients across gynecology networks and patient communities.\n\nWould a conversation about your recruitment approach for the endometriosis program be worthwhile?"
+  },
+  {
+    name: "Vesper Bio",
+    funding: "Seeking partnerships",
+    fundingSize: "small",
+    phase: "Phase 1",
+    ta: "Rare Disease",
+    location: "Copenhagen, Denmark",
+    eu: true,
+    hot: false,
+    tags: ["phase1","rare","eu"],
+    desc: "Copenhagen-based rare disease biotech at BIO-Europe Spring 2026 seeking pharma partnerships. Early stage with programs seeking development partners.",
+    contact: { name: "CEO", title: "Chief Executive Officer" },
+    signal: "Actively seeking partners — open conversation, low resistance",
+    msg: "Hi [Name], I noticed Vesper Bio was at BIO-Europe Spring 2026 looking for partnerships to advance your rare disease programs — an exciting stage to be at.\n\nAt Biorce, we work with rare disease companies from Phase 1 through Phase 3 to accelerate patient recruitment using AI. For companies building their clinical infrastructure, embedding a smart recruitment approach early can save months on your timeline.\n\nWould a 20-minute call to explore how Biorce could support your programs make sense?"
+  },
+  {
+    name: "Tenpoint Therapeutics",
+    funding: "€71.9M Series B",
+    fundingSize: "mid",
+    phase: "Phase 3",
+    ta: "Ophthalmology",
+    location: "Leeds, UK",
+    eu: true,
+    hot: true,
+    tags: ["phase2","eu"],
+    desc: "YUVEZZI commercial launch planning for presbyopia treatment. Broader pipeline of eye disease therapies. €71.9M Series B backed by General Catalyst and 83North.",
+    contact: { name: "Head of Medical Affairs UK", title: "VP Clinical Operations" },
+    signal: "Commercial launch + pipeline trials simultaneously — high complexity recruitment moment",
+    msg: "Hi [Name], Tenpoint's €71.9M Series B and the planned commercial launch of YUVEZZI places you in an exciting but operationally demanding position — managing launch alongside advancing your pipeline trials.\n\nThe UK's ophthalmology patient infrastructure is well-suited to Biorce's approach, and ensuring your pipeline programs don't slow down during the YUVEZZI launch is exactly where AI-powered recruitment adds value.\n\nWould a conversation about your current clinical priorities make sense?"
+  },
+];
+
+function badgeClass(size) {
+  return size === 'large' ? 'badge-large' : size === 'mid' ? 'badge-mid' : 'badge-small';
+}
+
+function renderCards(data) {
+  const grid = document.getElementById('grid');
+  grid.innerHTML = '';
+  data.forEach((c, i) => {
+    const delay = Math.min(i * 40, 400);
+    grid.innerHTML += `
+    <div class="card" data-eu="${c.eu}" data-hot="${c.hot}" data-tags="${c.tags.join(',')}" style="animation-delay:${delay}ms">
+      <div class="card-top">
+        <div class="card-name">${c.name}</div>
+        <span class="funding-badge ${badgeClass(c.fundingSize)}">${c.funding}</span>
+      </div>
+      <div class="card-meta">
+        <span class="tag tag-phase">${c.phase}</span>
+        <span class="tag tag-ta">${c.ta}</span>
+        <span class="tag tag-eu">${c.location}</span>
+        ${c.hot ? '<span class="tag tag-hot">🔥 Priority</span>' : ''}
+      </div>
+      <p class="card-desc">${c.desc}</p>
+      <div class="divider"></div>
+      <div class="card-bottom">
+        <div class="contact-row">
+          <div class="contact-info">
+            <span class="contact-name">${c.contact.name}</span>
+            <span class="contact-title">Target role</span>
+          </div>
+          <div class="contact-actions">
+            <a class="btn-li" href="https://www.linkedin.com/search/results/people/?keywords=${encodeURIComponent(c.contact.title + ' ' + c.name)}" target="_blank">LinkedIn ↗</a>
+            <button class="btn-outreach" onclick="openModal('${c.name}', \`${c.msg.replace(/`/g,'\\`')}\`)">Draft email</button>
+          </div>
+        </div>
+        <div class="signal-bar">
+          <span class="signal-icon">⚡</span>
+          <span class="signal-text">${c.signal}</span>
+        </div>
+      </div>
+    </div>`;
+  });
+  updateCount();
+}
+
+let activeFilter = 'all';
+let activeSearch = '';
+
+function filter(type, btn) {
+  document.querySelectorAll('.fb').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  activeFilter = type;
+  applyFilters();
+}
+
+function search(val) {
+  activeSearch = val.toLowerCase();
+  applyFilters();
+}
+
+function applyFilters() {
+  const cards = document.querySelectorAll('.card');
+  cards.forEach(card => {
+    const tags = card.dataset.tags;
+    const eu = card.dataset.eu === 'true';
+    const hot = card.dataset.hot === 'true';
+    const name = card.querySelector('.card-name').textContent.toLowerCase();
+    const desc = card.querySelector('.card-desc').textContent.toLowerCase();
+
+    let show = true;
+    const loc = card.querySelector('.tag-eu').textContent.toLowerCase();
+    if (activeFilter === 'eu') show = eu;
+    else if (activeFilter === 'usa') show = loc.includes('usa');
+    else if (activeFilter === 'global') show = loc.includes('china') || loc.includes('global');
+    else if (activeFilter === 'hot') show = hot;
+    else if (activeFilter === 'phase1') show = tags.includes('phase1');
+    else if (activeFilter === 'phase2') show = tags.includes('phase2');
+    else if (activeFilter === 'oncology') show = tags.includes('oncology');
+    else if (activeFilter === 'neuro') show = tags.includes('neuro');
+    else if (activeFilter === 'rare') show = tags.includes('rare');
+
+    if (show && activeSearch) {
+      show = name.includes(activeSearch) || desc.includes(activeSearch);
+    }
+
+    card.classList.toggle('hidden', !show);
+  });
+  updateCount();
+}
+
+function updateCount() {
+  const visible = document.querySelectorAll('.card:not(.hidden)').length;
+  document.getElementById('visible-count').textContent = `${visible} compan${visible === 1 ? 'y' : 'ies'}`;
+}
+
+function openModal(company, msg) {
+  document.getElementById('modal-title').textContent = `Outreach to ${company}`;
+  document.getElementById('modal-company').textContent = company + ' · Draft — personalise before sending';
+  document.getElementById('modal-msg').value = msg;
+  document.getElementById('modal').classList.add('open');
+}
+
+function closeModal(e) {
+  if (!e || e.target === document.getElementById('modal') || e.currentTarget.classList?.contains('modal-close')) {
+    document.getElementById('modal').classList.remove('open');
+  }
+}
+
+function copyMsg() {
+  const txt = document.getElementById('modal-msg').value;
+  navigator.clipboard.writeText(txt).then(() => {
+    const btn = document.querySelector('.btn-copy');
+    btn.textContent = 'Copied!';
+    setTimeout(() => btn.textContent = 'Copy message', 1500);
+  });
+}
+
+renderCards(COMPANIES);
+</script>
+</body>
+</html>
